@@ -75,7 +75,28 @@
   .chip{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
 
   .grid-long{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-  .grid-short{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;max-width:820px}
+  /* Shorts carousel */
+  .carousel,#shorts .sec-head{max-width:820px}
+  .grid-short{
+    display:flex;gap:22px;overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;
+    padding:6px 2px 10px;margin:-6px -2px 0;
+  }
+  .grid-short::-webkit-scrollbar{display:none}
+  .grid-short .card{flex:0 0 calc((100% - 44px) / 2.6);scroll-snap-align:start}
+  .car-ctrl{display:flex;align-items:center;gap:10px}
+  .car-btn{
+    width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    color:var(--text);display:grid;place-items:center;cursor:pointer;
+    transition:border-color .25s ease,background .25s ease,color .25s ease,opacity .25s ease;
+  }
+  .car-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .car-btn:hover:not(:disabled),.car-btn:focus-visible{border-color:var(--accent);background:var(--accent);color:#05110a;outline:none}
+  .car-btn:disabled{opacity:.3;cursor:default}
+  .car-dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+  .car-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.25);cursor:pointer;transition:width .25s ease,background .25s ease}
+  .car-dots button.on{width:24px;background:var(--accent)}
+  .carousel.static .car-dots{display:none}
 
   .card{
     position:relative;border-radius:var(--radius);overflow:hidden;cursor:pointer;
@@ -146,7 +167,8 @@
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:900px){
     .grid-long{grid-template-columns:1fr}
-    .grid-short{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
+    .carousel,#shorts .sec-head{max-width:none}
+    .grid-short .card{flex-basis:calc((100% - 22px) / 2.3)}
   }
   @media (max-width:560px){
     .wrap{padding:0 18px}
@@ -159,12 +181,10 @@
   }
   @media (max-width:420px){
     .grid-short{gap:14px}
+    .grid-short .card{flex-basis:calc((100% - 14px) / 1.6)}
     .grid-short .meta{padding:10px 12px 12px}
     .grid-short .meta .t{font-size:.8rem}
     .play{width:52px;height:52px;margin:-26px 0 0 -26px}
-  }
-  @media (max-width:340px){
-    .grid-short{grid-template-columns:1fr;max-width:280px;margin:0 auto}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -215,9 +235,14 @@
   <section id="shorts">
     <div class="sec-head">
       <h2>Shorts</h2>
-      <span class="chip">SPEC EDITS · 9:16</span>
+      <div class="car-ctrl">
+        <span class="chip">SPEC EDITS · 9:16</span>
+        <button class="car-btn" type="button" id="shPrev" aria-label="Previous shorts"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="car-btn" type="button" id="shNext" aria-label="Next shorts"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
     </div>
-    <div class="grid-short">
+    <div class="carousel" id="shortsCarousel">
+    <div class="grid-short" id="shortsTrack" aria-label="Shorts carousel">
       <article class="card" data-id="ssprSpM7rZ0" tabindex="0" role="button" aria-label="Play short: How to Structure a Video Sales Letter in 4 Steps">
         <div class="media"></div>
         <div class="meta"><div class="ch">Spec edit</div><div class="t">How to Structure a Video Sales Letter in 4 Steps</div></div>
@@ -230,6 +255,8 @@
         <div class="media"></div>
         <div class="meta"><div class="ch">Spec edit &middot; Robert Kiyosaki</div><div class="t">“Your Money Is Fake”</div></div>
       </article>
+    </div>
+    <div class="car-dots" id="shDots"></div>
     </div>
   </section>
 
@@ -340,6 +367,43 @@
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); }
     });
   });
+
+  // ---- Shorts carousel ----
+  (() => {
+    const wrap = document.getElementById('shortsCarousel');
+    const track = document.getElementById('shortsTrack');
+    const prev = document.getElementById('shPrev');
+    const next = document.getElementById('shNext');
+    const dotsBox = document.getElementById('shDots');
+    const cards = [...track.querySelectorAll('.card')];
+    const step = () => cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
+    const dots = cards.map((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Go to short ${i + 1}`);
+      b.addEventListener('click', () => track.scrollTo({ left: Math.min(i * step(), track.scrollWidth - track.clientWidth) }));
+      dotsBox.appendChild(b);
+      return b;
+    });
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const scrollable = max > 2;
+      wrap.classList.toggle('static', !scrollable);
+      prev.hidden = next.hidden = !scrollable;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+      // last dot lights up when we reach the end
+      let active = Math.round(track.scrollLeft / step());
+      if (track.scrollLeft >= max - 2) active = cards.length - 1;
+      dots.forEach((d, i) => d.classList.toggle('on', i === active));
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+    next.addEventListener('click', () => track.scrollBy({ left: step() }));
+    let raf;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  })();
 
   // ---- Discord modal ----
   const modal = document.getElementById('discordModal');
