@@ -6,6 +6,7 @@
 <title>Helio H. Rohden · Video Editor for Trading & Finance YouTubers</title>
 <meta name="description" content="Helio H. Rohden — video editor for trading and finance YouTubers. Long-form and shorts that speak the trading language.">
 <meta name="theme-color" content="#07090b">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2300d26a'/%3E%3Cg transform='translate(11 9) scale(0.55)'%3E%3Cpath d='M8 6 L8 80 L76 43 Z' fill='%2305110a' stroke='%2305110a' stroke-width='10' stroke-linejoin='round'/%3E%3Cline x1='32' y1='22' x2='32' y2='64' stroke='%2300d26a' stroke-width='4'/%3E%3Crect x='26' y='30' width='12' height='26' rx='2' fill='%2300d26a'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -43,7 +44,9 @@
   .topbar{position:sticky;top:0;z-index:40;background:rgba(7,9,11,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
   .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:.02em;text-transform:uppercase;font-size:.95rem;white-space:nowrap}
-  .logo span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#05110a;font-size:.8rem;font-weight:700}
+  .logo span{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--accent);transition:transform .25s ease}
+  .logo span svg{width:23px;height:25px;margin-left:3px}
+  .logo:hover span{transform:rotate(-6deg) scale(1.05)}
   .links{display:flex;align-items:center;gap:22px}
   .links a{text-decoration:none;color:var(--muted);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:color .2s ease;white-space:nowrap}
   .links a:hover,.links a:focus-visible{color:var(--accent);outline:none}
@@ -222,7 +225,7 @@
 
 <nav class="topbar" aria-label="Sections">
   <div class="wrap topbar-in">
-    <a class="logo" href="#top" aria-label="Back to top"><span>HR</span><b>Helio H. Rohden</b></a>
+    <a class="logo" href="#top" aria-label="Back to top"><span><svg viewBox="2 0 80 86" aria-hidden="true"><path d="M8 6 L8 80 L76 43 Z" fill="#05110a" stroke="#05110a" stroke-width="10" stroke-linejoin="round"/><line x1="32" y1="22" x2="32" y2="64" stroke="#00d26a" stroke-width="4"/><rect x="26" y="30" width="12" height="26" rx="2" fill="#00d26a"/></svg></span><b>Helio H. Rohden</b></a>
     <div class="links">
       <a href="#videos">Videos</a>
       <a href="#shorts">Shorts</a>
